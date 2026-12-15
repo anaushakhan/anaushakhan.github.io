@@ -214,3 +214,76 @@ body {
     font-size: 16px;
     line-height: 1.8;
 }
+
+/* Notes Section */
+
+.notes-section {
+    padding: 100px 30px;
+    background-color: #101827;
+}
+
+.notes-section h2 {
+    font-size: 42px;
+    color: #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.notes-intro {
+    color: #94a3b8;
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 50px;
+}
+
+/* Notes List */
+
+.notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Individual Note */
+
+.note-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+
+    padding: 30px;
+
+    border: 1px solid #263247;
+    background-color: #0b1120;
+
+    transition: border-color 0.3s;
+}
+
+.note-item:hover {
+    border-color: #c9a96e;
+}
+
+.note-category {
+    color: #c9a96e;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.note-item h3 {
+    color: #e2e8f0;
+    font-size: 22px;
+    margin: 15px 0;
+}
+
+.note-item p {
+    color: #94a3b8;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.note-status {
+    color: #c9a96e;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
