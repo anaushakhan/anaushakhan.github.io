@@ -21,3 +21,44 @@ p {
     font-size: 18px;
     color: #94a3b8;
 }
+
+
+/* Navigation bar */
+
+nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 25px 0;
+
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+
+    border-bottom: 1px solid #263247;
+}
+
+/* Logo */
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #c9a96e;
+}
+
+/* Navigation links */
+
+.nav-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    margin: 0 15px;
+    font-size: 15px;
+
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: #c9a96e;
+}
