@@ -62,3 +62,60 @@ nav {
 .nav-links a:hover {
     color: #c9a96e;
 }
+
+/* Homepage hero section */
+
+body {
+    padding-top: 0;
+    margin: 0;
+}
+
+.hero {
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 120px 30px 60px;
+    box-sizing: border-box;
+}
+
+.hero-content {
+    max-width: 900px;
+}
+
+/* Introductory label */
+
+.eyebrow {
+    color: #c9a96e;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+/* Main heading */
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.2;
+    margin: 25px 0;
+}
+
+/* Academic designation */
+
+.hero h2 {
+    color: #c9a96e;
+    font-size: 22px;
+    font-weight: normal;
+}
+
+/* Introduction */
+
+.hero-description {
+    max-width: 700px;
+    margin: 25px auto;
+    font-size: 19px;
+    line-height: 1.8;
+    color: #94a3b8;
+}
