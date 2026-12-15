@@ -145,3 +145,72 @@ body {
     text-align: left;
     margin-bottom: 25px;
 }
+
+/* Research Section */
+
+.research-section {
+    padding: 100px 30px;
+    background-color: #0b1120;
+}
+
+.research-section h2 {
+    font-size: 42px;
+    color: #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.research-intro {
+    color: #94a3b8;
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 50px;
+}
+
+/* Research Grid */
+
+.research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+/* Individual Cards */
+
+.research-card {
+    padding: 35px;
+    border: 1px solid #263247;
+    background-color: #101827;
+
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.research-card:hover {
+    transform: translateY(-5px);
+    border-color: #c9a96e;
+}
+
+/* Project Categories */
+
+.project-category {
+    color: #c9a96e;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Project Titles */
+
+.research-card h3 {
+    color: #e2e8f0;
+    font-size: 23px;
+    line-height: 1.4;
+    margin: 20px 0;
+}
+
+/* Project Descriptions */
+
+.research-card p {
+    color: #94a3b8;
+    font-size: 16px;
+    line-height: 1.8;
+}
