@@ -26,7 +26,7 @@ p {
 /* Navigation bar */
 
 nav {
-    position: relative;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
@@ -307,4 +307,10 @@ body {
 
     z-index: 0;
     pointer-events: none;
+}
+
+/* Prevent sections from hiding beneath navigation */
+
+section {
+    scroll-margin-top: 90px;
 }
