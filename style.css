@@ -119,3 +119,29 @@ body {
     line-height: 1.8;
     color: #94a3b8;
 }
+
+/* About section */
+
+.about-section {
+    padding: 100px 30px;
+    background-color: #101827;
+}
+
+.section-container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.about-section h2 {
+    font-size: 42px;
+    color: #e2e8f0;
+    margin-bottom: 35px;
+}
+
+.about-section p:not(.eyebrow) {
+    font-size: 18px;
+    line-height: 1.9;
+    color: #94a3b8;
+    text-align: left;
+    margin-bottom: 25px;
+}
