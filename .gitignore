@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.taste-skill/
+.DS_Store
+
+# Local agent skills kit — kept intact on disk, not part of the site source
+.agents/
