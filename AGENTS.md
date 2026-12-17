@@ -18,7 +18,7 @@ GitHub Pages user-site repo: `anaushakhan.github.io`.
 ## Layout
 
 - `index.html` — page markup and Vite entry point; loads `/src/main.js`.
-  Site logo text is `MB` in the `.logo` nav element.
+  Site logo text is `AK` in the `.logo` nav element.
 - `src/main.js` — entry module; imports the stylesheet.
 - `src/style.css` — all site styles (moved unchanged from the original
   static site's `style.css`).

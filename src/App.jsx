@@ -94,8 +94,8 @@ export default function App() {
       <header className="nav">
         <div className="wrap nav-inner">
           <a className="skip-link" href="#top">Skip to content</a>
-          <a className="logo" href="#home" aria-label="MB — home">
-            <span className="mark mark--initial" aria-hidden="true">MB</span>
+          <a className="logo" href="#home" aria-label="AK — home">
+            <span className="mark mark--initial" aria-hidden="true">AK</span>
           </a>
           <nav className="nav-links" aria-label="Primary">
             <a href="#home">Home</a>
@@ -223,16 +223,18 @@ export default function App() {
               viewport={{ once: true, margin: '-60px' }}
             >
               {RESEARCH.map((project) => (
-                <motion.article
+                <motion.button
+                  type="button"
                   key={project.title}
                   className="research-card"
+                  data-project={project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}
                   variants={fadeUp}
                   whileHover={{ y: -2 }}
                 >
                   <span className="project-category">{project.category}</span>
                   <h3>{project.title}</h3>
                   <p>{project.body}</p>
-                </motion.article>
+                </motion.button>
               ))}
             </motion.div>
           </div>
@@ -317,7 +319,7 @@ export default function App() {
           </div>
 
           <div className="legal-row">
-            <span className="mark mark--initial" aria-hidden="true">MB</span>
+            <span className="mark mark--initial" aria-hidden="true">AK</span>
             <span>Syed Anausha Bin Zakir Khan</span>
             <span>{new Date().getFullYear()}</span>
           </div>

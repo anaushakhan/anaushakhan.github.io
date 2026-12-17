@@ -388,6 +388,17 @@ section[id] {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background-color: var(--g-card);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.research-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .project-category {
