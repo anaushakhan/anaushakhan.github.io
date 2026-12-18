@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -30,20 +30,23 @@ const smoothStepVal = (x, a, b) => {
   return t * t * (3 - 2 * t);
 };
 
-function rk4(u, v, h) {
-  const acc = (uu) => 1.5 * RS * uu * uu - uu;
+/* RK4 step writing into a caller-owned scratch array (no per-step allocation);
+   arithmetic order is identical to the previous allocating version. */
+function rk4(u, v, h, out) {
   const k1u = v;
-  const k1v = acc(u);
+  const k1v = 1.5 * RS * u * u - u;
   const k2u = v + (h / 2) * k1v;
-  const k2v = acc(u + (h / 2) * k1u);
+  const u2 = u + (h / 2) * k1u;
+  const k2v = 1.5 * RS * u2 * u2 - u2;
   const k3u = v + (h / 2) * k2v;
-  const k3v = acc(u + (h / 2) * k2u);
+  const u3 = u + (h / 2) * k2u;
+  const k3v = 1.5 * RS * u3 * u3 - u3;
   const k4u = v + h * k3v;
-  const k4v = acc(u + h * k3u);
-  return [
-    u + (h / 6) * (k1u + 2 * k2u + 2 * k3u + k4u),
-    v + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v),
-  ];
+  const u4 = u + h * k3u;
+  const k4v = 1.5 * RS * u4 * u4 - u4;
+  out[0] = u + (h / 6) * (k1u + 2 * k2u + 2 * k3u + k4u);
+  out[1] = v + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+  return out;
 }
 
 function scatteredPolar(b) {
@@ -59,8 +62,11 @@ function scatteredPolar(b) {
   let v = 0;
   let phi = 0;
   const half = [[1 / u, 0]];
+  const state = new Float64Array(2);
   for (let i = 0; i < 20000; i += 1) {
-    [u, v] = rk4(u, v, 0.004);
+    rk4(u, v, 0.004, state);
+    u = state[0];
+    v = state[1];
     phi += 0.004;
     if (!Number.isFinite(u) || u <= 0) break;
     half.push([1 / u, phi]);
@@ -78,8 +84,11 @@ function capturedPolar(b) {
     let v = vs;
     let phi = 0;
     const pts = [[1 / u, 0]];
+    const state = new Float64Array(2);
     for (let i = 0; i < 40000; i += 1) {
-      [u, v] = rk4(u, v, h);
+      rk4(u, v, h, state);
+      u = state[0];
+      v = state[1];
       phi += h;
       if (!Number.isFinite(u) || u <= 0) break;
       pts.push([1 / u, phi]);
@@ -101,8 +110,11 @@ function criticalPolar() {
     let v = vs;
     let phi = 0;
     const pts = [[1 / u, 0]];
+    const state = new Float64Array(2);
     for (let i = 0; i < 40000; i += 1) {
-      [u, v] = rk4(u, v, h);
+      rk4(u, v, h, state);
+      u = state[0];
+      v = state[1];
       phi += h;
       if (!Number.isFinite(u) || u <= 0) break;
       pts.push([1 / u, phi]);
@@ -126,8 +138,7 @@ function featuredPolar(ratio) {
   return { polar: scatteredPolar(BC * ratio), captured: false };
 }
 
-function describeFate(ratio) {
-  const { polar, captured } = featuredPolar(ratio);
+function fateFromPolar(polar, captured) {
   if (captured) return { captured: true, deflection: null };
   const pts = polar.map(([r, phi]) => [r * Math.cos(phi), r * Math.sin(phi)]);
   const dirIn = [pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]];
@@ -139,6 +150,28 @@ function describeFate(ratio) {
     captured: false,
     deflection: (Math.acos(Math.min(1, Math.max(-1, dot))) * 180) / Math.PI,
   };
+}
+
+/* Per-impact-parameter cache: the slider has 61 discrete values, and each
+   geodesic integration + fate + spaced curve is computed only on first use.
+   This eliminates the duplicate integration (fate text + geometry) that ran
+   on every slider tick. */
+const featuredCache = new Map();
+function getFeaturedData(ratio) {
+  const key = ratio.toFixed(2);
+  let entry = featuredCache.get(key);
+  if (!entry) {
+    const { polar, captured } = featuredPolar(ratio);
+    entry = { polar, captured, fate: fateFromPolar(polar, captured), spaced: null };
+    if (featuredCache.size >= 80) featuredCache.delete(featuredCache.keys().next().value);
+    featuredCache.set(key, entry);
+  }
+  return entry;
+}
+function getSpaced(ratio) {
+  const entry = getFeaturedData(ratio);
+  if (!entry.spaced) entry.spaced = spacedCurve(polarToScene(entry.polar));
+  return entry.spaced;
 }
 
 const surfaceY = (r) => -FUNNEL_DEPTH * Math.exp(-Math.max(0, r - RS) / FUNNEL_WIDTH);
@@ -456,7 +489,10 @@ export default function BlackHoleScene() {
   const rebuildRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const [bRatio, setBRatio] = useState(0.92);
-  const fate = describeFate(bRatio);
+  const fate = useMemo(() => getFeaturedData(bRatio).fate, [bRatio]);
+  const rebuildRafRef = useRef(0);
+  const pendingRatioRef = useRef(null);
+  const builtRatioRef = useRef(0.92);
   const isCritical = Math.abs(bRatio - 1) <= 0.005;
   const fateText = isCritical
     ? 'Critical impact parameter — the photon-sphere orbit is unstable: any slight perturbation makes it fall in or escape'
@@ -464,11 +500,27 @@ export default function BlackHoleScene() {
       ? 'Captured — the photon falls through the event horizon'
       : `Scattered — deflected by about ${Math.round(fate.deflection)}° and escapes to infinity`;
 
+  /* Slider state (readout/fate text) updates instantly; the expensive
+     geometry rebuild is coalesced to at most once per animation frame and
+     skipped when the requested ratio is already built. */
   const handleBChange = (event) => {
     const value = parseFloat(event.target.value);
     setBRatio(value);
-    if (rebuildRef.current) rebuildRef.current(value);
+    pendingRatioRef.current = value;
+    if (rebuildRafRef.current) return;
+    rebuildRafRef.current = requestAnimationFrame(() => {
+      rebuildRafRef.current = 0;
+      const ratio = pendingRatioRef.current;
+      if (ratio !== null && ratio !== builtRatioRef.current && rebuildRef.current) {
+        builtRatioRef.current = ratio;
+        rebuildRef.current(ratio);
+      }
+    });
   };
+
+  useEffect(() => () => {
+    if (rebuildRafRef.current) cancelAnimationFrame(rebuildRafRef.current);
+  }, []);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -721,8 +773,8 @@ export default function BlackHoleScene() {
     rayA.timedLen = Math.max(1, rayA.exitDist - rayA.entryDist);
 
     const buildFeatured = (ratio) => {
-      const { polar, captured } = featuredPolar(ratio);
-      const spaced = spacedCurve(polarToScene(polar));
+      const { captured } = getFeaturedData(ratio);
+      const spaced = getSpaced(ratio);
       const ray = makeRay(spaced);
       const cum = arcLengths(spaced);
       const entryIdx = spaced.findIndex((p) => planeR(p) <= 34);
@@ -756,6 +808,27 @@ export default function BlackHoleScene() {
     const rayATiming = { start: 0.3, dur: clampN(rayA.timedLen / 7.5, 3.5, 9) };
     let loopDur = Math.max(9.5, timing.start + timing.incoming + timing.linger + 2.0);
 
+    /* Warm the per-ratio cache during idle time (one slider value per idle
+       callback, nearest to the current ratio first) so later slider drags
+       never pay the geodesic integration cost synchronously. */
+    let warmCancelled = false;
+    const warmValues = Array.from({ length: 61 }, (_, i) => 0.7 + i * 0.01)
+      .sort((a, b) => Math.abs(a - 0.92) - Math.abs(b - 0.92));
+    let warmIdx = 0;
+    const warmStep = () => {
+      if (warmCancelled || warmIdx >= warmValues.length) return;
+      const v = warmValues[warmIdx];
+      warmIdx += 1;
+      getFeaturedData(v);
+      getSpaced(v);
+      if (warmIdx < warmValues.length) {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(warmStep, { timeout: 4000 });
+        else window.setTimeout(warmStep, 50);
+      }
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(warmStep, { timeout: 4000 });
+    else window.setTimeout(warmStep, 50);
+
     rebuildRef.current = (ratio) => {
       const old = rayB;
       featured = buildFeatured(ratio);
@@ -775,8 +848,12 @@ export default function BlackHoleScene() {
       if (reduceMotion) draw(timing.start + timing.incoming + timing.linger / 2, 0.016);
     };
 
-    /* JS replica of the PHOTON_VERTEX deformation, for sprite heads */
+    /* JS replica of the PHOTON_VERTEX deformation, for sprite heads.
+       All scratch vectors are reused every frame (zero allocation). */
     const tmpDeform = new THREE.Vector3();
+    const tmpHead = new THREE.Vector3();
+    const tmpTan = new THREE.Vector3();
+    const tmpProject = new THREE.Vector3();
     const deformPoint = (p, out) => {
       const mx = fabricUniforms.uMouseXZ.value.x;
       const mz = fabricUniforms.uMouseXZ.value.y;
@@ -801,8 +878,8 @@ export default function BlackHoleScene() {
       const segs = Math.floor(u * ray.tubular);
       ray.geo.setDrawRange(0, segs * ray.indexPerSeg);
       ray.underGeo.setDrawRange(0, segs * ray.indexPerSeg);
-      const headPos = ray.curve.getPointAt(u);
-      const projected = headPos.clone().project(camera);
+      const headPos = ray.curve.getPointAt(u, tmpHead);
+      const projected = tmpProject.copy(headPos).project(camera);
       const edge = Math.max(Math.abs(projected.x), Math.abs(projected.y));
       const edgeFade = projected.z > 1 ? 0 : 1 - smoothStepVal(edge, 1.0, 1.12);
       const finalOpacity = opacity * edgeFade;
@@ -813,7 +890,7 @@ export default function BlackHoleScene() {
         /* Surface-aligned head disc: lay the circle's local XY offsets along
            the curve tangent/perpendicular in the XZ plane, seat each vertex
            on the funnel surface, then apply the shared deform field. */
-        const tan = ray.curve.getTangentAt(u);
+        const tan = ray.curve.getTangentAt(u, tmpTan);
         let tx = tan.x;
         let tz = tan.z;
         const tl = Math.hypot(tx, tz) || 1;
@@ -853,9 +930,18 @@ export default function BlackHoleScene() {
     const fabricPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const planeHit = new THREE.Vector3();
 
+    /* Cached mount rect: refreshed on resize and whenever scroll changes,
+       avoiding a layout read on every pointermove event. */
+    let rectCache = null;
+    let rectScrollY = -1;
     const onPointerMove = (e) => {
       if (reduceMotion || e.pointerType === 'touch') return;
-      const rect = mount.getBoundingClientRect();
+      const sy = window.scrollY;
+      if (!rectCache || sy !== rectScrollY) {
+        rectCache = mount.getBoundingClientRect();
+        rectScrollY = sy;
+      }
+      const rect = rectCache;
       if (!rect.width || !rect.height) return;
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -878,6 +964,8 @@ export default function BlackHoleScene() {
       if (!w || !h) return;
       renderer.setSize(w, h);
       composer.setSize(w, h);
+      rectCache = mount.getBoundingClientRect();
+      rectScrollY = window.scrollY;
       camera.aspect = w / h;
       camDist = camera.aspect >= 1.25 ? 36 : camera.aspect >= 0.85 ? 42 : 52;
       camera.updateProjectionMatrix();
@@ -888,6 +976,7 @@ export default function BlackHoleScene() {
     const camRight = new THREE.Vector3();
     const camUp = new THREE.Vector3();
     const camForward = new THREE.Vector3();
+    let lastMetricStyle = '';
 
     let raf = 0;
     let startTime = performance.now();
@@ -915,7 +1004,7 @@ export default function BlackHoleScene() {
 
       let glowEnv = 0;
       if (opacityB > 0) {
-        const hp = deformPoint(rayB.curve.getPointAt(clamp01(distB / rayB.totalLen)), tmpDeform);
+        const hp = deformPoint(rayB.curve.getPointAt(clamp01(distB / rayB.totalLen), tmpDeform), tmpDeform);
         const rHead = Math.hypot(hp.x, hp.z);
         glowEnv = clamp01(1 - Math.abs(rHead - 3) / 2.8);
       }
@@ -970,22 +1059,63 @@ export default function BlackHoleScene() {
 
       const textAlpha = clamp01((glowEnv - 0.3) / 0.55);
       if (metricRef.current) {
-        metricRef.current.style.opacity = textAlpha.toFixed(3);
-        metricRef.current.style.transform = `translateY(${((1 - textAlpha) * 8).toFixed(1)}px)`;
+        const op = textAlpha.toFixed(3);
+        const ty = ((1 - textAlpha) * 8).toFixed(1);
+        const styleKey = op + '|' + ty;
+        if (styleKey !== lastMetricStyle) {
+          lastMetricStyle = styleKey;
+          metricRef.current.style.opacity = op;
+          metricRef.current.style.transform = `translateY(${ty}px)`;
+        }
       }
 
       composer.render();
     };
 
     resize();
-    if (!reduceMotion) {
-      const loop = (now) => {
-        const dt = Math.min(0.05, (now - lastNow) / 1000);
-        lastNow = now;
-        draw(((now - startTime) / 1000) % loopDur, dt);
-        raf = window.requestAnimationFrame(loop);
-      };
+    /* Pause the render loop while the hero is off-screen (no visual change
+       when visible); resume shifts the clock so the loop phase continues. */
+    let rafRunning = false;
+    let pausedAt = 0;
+    const loop = (now) => {
+      if (!rafRunning) return;
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      draw(((now - startTime) / 1000) % loopDur, dt);
+      if (rafRunning) raf = window.requestAnimationFrame(loop);
+    };
+    const startLoop = () => {
+      if (reduceMotion || rafRunning) return;
+      rafRunning = true;
+      lastNow = performance.now();
       raf = window.requestAnimationFrame(loop);
+    };
+    const stopLoop = () => {
+      rafRunning = false;
+      cancelAnimationFrame(raf);
+    };
+    let visibilityObserver = null;
+    if (!reduceMotion) {
+      startLoop();
+      if ('IntersectionObserver' in window) {
+        visibilityObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              if (pausedAt) {
+                const now = performance.now();
+                startTime += now - pausedAt;
+                lastNow = now;
+                pausedAt = 0;
+              }
+              startLoop();
+            } else if (!pausedAt) {
+              pausedAt = performance.now();
+              stopLoop();
+            }
+          }
+        }, { threshold: 0.02 });
+        visibilityObserver.observe(mount);
+      }
     } else {
       draw(timing.start + timing.incoming + timing.linger / 2, 2.5);
     }
@@ -997,7 +1127,9 @@ export default function BlackHoleScene() {
     observer.observe(mount);
 
     return () => {
-      window.cancelAnimationFrame(raf);
+      warmCancelled = true;
+      visibilityObserver?.disconnect();
+      stopLoop();
       observer.disconnect();
       heroHost.removeEventListener('pointermove', onPointerMove);
       heroHost.removeEventListener('pointerleave', onPointerLeave);

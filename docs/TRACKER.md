@@ -43,6 +43,7 @@
 
 > Maintained per `.agents/rules/change-log.md`. **Format:** `- YYYY-MM-DD | <scope/files> — <Single sentence describing the change.>`
 
+- 2026-12-19 | `src/BlackHoleScene.jsx` — Performance pass with visuals unchanged: allocation-free RK4, per-ratio geodesic/fate/spaced-curve cache with idle warming, frame-coalesced slider rebuilds, zero-allocation per-frame curve queries, off-screen render-loop pause, and cached pointer rect (critical slider tick 262ms → ~7ms warm).
 - 2026-12-18 | `src/BlackHoleScene.jsx` — Replaced floating photon tubes and billboard sprite heads with surface-flush ribbons, a dark contact underlay, and a surface-aligned disc head so trails travel on the deformed fabric.
 - 2026-12-18 | `src/BlackHoleScene.jsx` — Coupled photon tubes and sprite heads to the fabric cursor-deformation field (shared shader uniforms plus an exact JS replica) so trails bend toward the cursor mass ahead of the head.
 - 2026-12-18 | `src/BlackHoleScene.jsx` — Removed the bluish sky-glow layer (flat shadow-core near-black sky), the photon-ring glow, the fabric surface sheet, the accretion disk shader, and the Keplerian dust by elimination with restore-and-retest verification.
