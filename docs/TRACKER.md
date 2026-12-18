@@ -23,8 +23,8 @@
 | **UI v2 Editorial Layout** | ✅ Done | Split hero, fixed nav (`AK` mark), About, Research grid, Notes list, 3-col footer (`src/App.jsx`, `src/style.css`) |
 | **Three.js Black Hole Hero** | ✅ Done | `src/BlackHoleScene.jsx`: RK4 Schwarzschild null geodesics rendered as surface-flush ribbons coupled to the cursor-deformed fabric, ray-marched shadow + lensed starfield, `UnrealBloomPass`, interactive `b` slider (`0.70–1.30 b_c`), KaTeX metric overlay |
 | **Accessibility & Reduced Motion** | ✅ Done | Skip link, `MotionConfig reducedMotion="user"`, `useReducedMotion()` static fallback, `role="img"` + `aria-label`, `:focus-visible` outlines |
-| **Research Project Cards** | 🟡 Partial | Rendered as `<button type="button">` with `data-project` slugs in `src/App.jsx`; click handlers and detail views not yet wired |
-| **Notes & Expositions** | 🟡 Partial | 4 topics listed in `NOTES` (`src/App.jsx`), all currently marked `Coming Soon` |
+| **Research Project Cards** | 🟡 Partial | Rendered as `<button type="button">` with `data-project` slugs in `src/App.jsx`; Kramers–Wannier and Berry Phase tiles open detail modals (arXiv:2405.09361 record; author PDF), remaining tiles await detail records |
+| **Notes & Expositions** | 🟡 Partial | 5 clickable note buttons in `NOTES` (`src/App.jsx`); QFT and Berry Phase notes open embedded-PDF readers with download buttons, remaining 3 marked `Coming Soon` |
 | **Publications** | ⬜ Planned | Footer placeholder acknowledges no publications listed yet |
 | **Repo Docs Sync** | ✅ Done | `docs/` created; `README.md` and `AGENTS.md` synced to the React/`src/main.jsx` setup |
 
@@ -43,6 +43,10 @@
 
 > Maintained per `.agents/rules/change-log.md`. **Format:** `- YYYY-MM-DD | <scope/files> — <Single sentence describing the change.>`
 
+- 2026-12-19 | `src/App.jsx`, `public/notes/from-classical-to-quantum-fields.pdf`, `notes/from-classical-to-quantum-fields.tex`, `docs/TRACKER.md` — Published the QFT exposition in its Notes tile reader and pushed the Kramers–Wannier/Berry modals and performance pass to the host site.
+- 2026-12-19 | `src/App.jsx`, `docs/TRACKER.md` — Retitled the first Notes entry to “From Classical to Quantum Fields: A Particle First Approach” with a matching description; the LaTeX draft compiled from the handwritten QFT notes is kept with the source notes.
+- 2026-12-19 | `src/App.jsx`, `src/style.css`, `public/notes/berry-phase-and-fibre-bundles.pdf`, `docs/TRACKER.md` — Made all Notes rows clickable buttons, added the Berry Phase note (same title/description as its Research tile) with an embedded-PDF reading environment and explicit download button, and filled the Berry Phase research tile from the author's PDF.
+- 2026-12-19 | `src/App.jsx`, `src/style.css`, `docs/TRACKER.md` — Added a click-to-open detail modal for the Kramers–Wannier research tile populated from the verified arXiv:2405.09361 record (authors, abstract, subjects, DOI/PDF links), leaving other tiles unchanged.
 - 2026-12-19 | `src/BlackHoleScene.jsx` — Performance pass with visuals unchanged: allocation-free RK4, per-ratio geodesic/fate/spaced-curve cache with idle warming, frame-coalesced slider rebuilds, zero-allocation per-frame curve queries, off-screen render-loop pause, and cached pointer rect (critical slider tick 262ms → ~7ms warm).
 - 2026-12-18 | `src/BlackHoleScene.jsx` — Replaced floating photon tubes and billboard sprite heads with surface-flush ribbons, a dark contact underlay, and a surface-aligned disc head so trails travel on the deformed fabric.
 - 2026-12-18 | `src/BlackHoleScene.jsx` — Coupled photon tubes and sprite heads to the fabric cursor-deformation field (shared shader uniforms plus an exact JS replica) so trails bend toward the cursor mass ahead of the head.
