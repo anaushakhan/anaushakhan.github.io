@@ -116,7 +116,13 @@ export default function App() {
 
       <main id="top">
         <section id="home" className="hero">
-          <div className="wrap hero-grid">
+          <div className="hero-bg">
+            <Suspense fallback={<div className="bh-scene" aria-hidden="true" />}>
+              <BlackHoleScene />
+            </Suspense>
+          </div>
+          <div className="hero-scrim" aria-hidden="true" />
+          <div className="wrap hero-wrap">
             <motion.div
               className="hero-text"
               variants={stagger}
@@ -151,17 +157,6 @@ export default function App() {
                   Read notes
                 </motion.a>
               </motion.div>
-            </motion.div>
-
-            <motion.div
-              className="hero-visual"
-              initial={{ opacity: 0, x: 32 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: easeOut, delay: 0.25 }}
-            >
-              <Suspense fallback={<div className="bh-scene" aria-hidden="true" />}>
-                <BlackHoleScene />
-              </Suspense>
             </motion.div>
           </div>
         </section>

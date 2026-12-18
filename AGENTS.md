@@ -1,7 +1,8 @@
 # Project instructions
 
 Personal website of Syed Anausha Bin Zakir Khan (theoretical physics),
-converted from a plain static site to a vanilla Vite project (no framework).
+converted from a plain static site to a Vite + React project
+(Three.js, Framer Motion, KaTeX).
 GitHub Pages user-site repo: `anaushakhan.github.io`.
 
 ## Run / build / verify
@@ -17,11 +18,11 @@ GitHub Pages user-site repo: `anaushakhan.github.io`.
 
 ## Layout
 
-- `index.html` — page markup and Vite entry point; loads `/src/main.js`.
+- `index.html` — page shell and Vite entry point; loads `/src/main.jsx`.
   Site logo text is `AK` in the `.logo` nav element.
-- `src/main.js` — entry module; imports the stylesheet.
-- `src/style.css` — all site styles (moved unchanged from the original
-  static site's `style.css`).
+- `src/main.jsx` — React entry module; renders `App` and imports the stylesheet.
+- `src/App.jsx` — page layout/sections; `src/BlackHoleScene.jsx` — lazy Three.js hero.
+- `src/style.css` — all site styles.
 - `vite.config.js` — `base: './'` so the build works from any Pages path.
 - `.github/workflows/deploy.yml` — builds `dist/` and deploys it to
   GitHub Pages on push to `main`. Pages source must be GitHub Actions.
@@ -34,9 +35,15 @@ GitHub Actions workflow above (publishes `dist/`), or keep conversion
 changes uncommitted locally. The hosted site stays untouched until a
 commit is pushed.
 
+## Scientific verification (hard rule)
+
+- **Mandatory pre-code gate:** Before adding or editing any scientific claim, mathematical formula, physical constant, simulation physics, citation, or technical topic in code (including UI copy, KaTeX/LaTeX, shaders, comments, or docs), you MUST load and follow `.agents/skills/verify-science/SKILL.md` (enforced by `.agents/rules/scientific-verification.md`).
+- **Concrete proof required:** Verify via concrete proof in user-provided docs/references, or mathematical/dimensional checks plus authoritative literature.
+- **Stop on failure or gap:** If any item fails verification, has ambiguous conventions, or lacks concrete proof (e.g., novel/unpublished work), STOP, report the discrepancy or gap, and wait for user correction or explicit override before editing code.
+
 ## Agent skills (`.agents/`)
 
-- `.agents/` is a local Google Antigravity "AG Kit" bundle (47 skills in
+- `.agents/` is a local Google Antigravity "AG Kit" bundle (49 skills in
   `.agents/skills/*/SKILL.md`, plus agents/rules/workflows/hooks/memory).
   It is gitignored: keep it intact on disk, do not edit it unless asked,
   and do not commit it to this public repo.

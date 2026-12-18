@@ -146,7 +146,9 @@ section[id] {
 }
 
 .btn--secondary {
-  background-color: transparent;
+  background-color: rgba(11, 17, 32, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: var(--ink);
   border: 1px solid var(--line);
 }
@@ -163,22 +165,44 @@ section[id] {
   margin-top: 32px;
 }
 
-/* Hero: split composition — words left spanning about five columns,
-   the canvas visual right spanning six, top-aligned. Exactly one screen. */
+/* Hero: full-bleed centered black hole background with left-aligned editorial
+   overlay inside .wrap and frosted-blur HUD controls aligned to .wrap edges. */
 
 .hero {
+  position: relative;
   min-height: 100svh;
-  padding-top: calc(var(--nav) + 48px);
-  padding-bottom: 64px;
+  padding-top: calc(var(--nav) + 56px);
+  padding-bottom: 184px;
   display: flex;
   align-items: flex-start;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 48%, #0a1426 0%, #070d1b 55%, #040812 100%);
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 48px;
-  align-items: start;
+.hero-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 13, 25, 0.84) 0%, rgba(8, 13, 25, 0.56) 34%, rgba(8, 13, 25, 0.14) 58%, rgba(8, 13, 25, 0.04) 100%),
+    linear-gradient(180deg, rgba(8, 13, 25, 0.35) 0%, transparent 24%, transparent 72%, rgba(8, 13, 25, 0.65) 100%);
+}
+
+.hero-wrap {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-text {
+  max-width: 520px;
+  pointer-events: auto;
 }
 
 .eyebrow {
@@ -195,6 +219,7 @@ section[id] {
   line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-shadow: 0 2px 24px rgba(4, 8, 18, 0.72);
 }
 
 .hero-lead {
@@ -203,41 +228,49 @@ section[id] {
   font-size: 20px;
   line-height: 1.55;
   color: var(--body);
-}
-
-.hero-visual {
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background-color: var(--g-card);
-  overflow: hidden;
+  text-shadow: 0 1px 16px rgba(4, 8, 18, 0.72);
 }
 
 .bh-scene {
   position: relative;
   width: 100%;
-  height: clamp(300px, 52vh, 520px);
-  background: radial-gradient(ellipse at 50% 55%, #0d1a2e 0%, #081426 55%, #050b16 100%);
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 48%, #0a1426 0%, #070d1b 55%, #040812 100%);
 }
 
 .bh-scene canvas {
+  position: relative;
+  z-index: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bh-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  pointer-events: none;
 }
 
 .bh-metric {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  max-width: min(92%, 520px);
-  text-align: right;
+  max-width: min(56%, 540px);
+  text-align: left;
   pointer-events: none;
   opacity: 0;
 }
 
 .bh-metric-eq {
   margin: 0;
-  font-size: clamp(11px, 2.4vw, 19px);
+  font-size: clamp(11px, 1.45vw, 18px);
   color: #eee8d8;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
 }
 
 .bh-metric-eq .katex {
@@ -246,21 +279,25 @@ section[id] {
 
 .bh-metric-sub {
   margin: 6px 0 0;
-  font-size: clamp(11px, 1.2vw, 13px);
+  font-size: clamp(11px, 1.15vw, 13px);
   color: var(--accent);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
 }
 
 .bh-controls {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  width: min(300px, calc(100% - 32px));
-  padding: 12px 16px 10px;
-  border: 1px solid var(--line);
+  margin-left: auto;
+  width: min(320px, 100%);
+  padding: 14px 18px 12px;
+  border: 1px solid rgba(226, 232, 240, 0.16);
   border-radius: var(--r-lg);
-  background-color: rgba(7, 13, 24, 0.88);
+  background: linear-gradient(155deg, rgba(16, 26, 46, 0.62) 0%, rgba(7, 13, 24, 0.48) 100%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 42px rgba(2, 6, 16, 0.5);
   color: var(--body);
+  pointer-events: auto;
 }
 
 .bh-controls-row {
@@ -304,9 +341,32 @@ section[id] {
   color: var(--body);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .bh-hud {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .bh-metric {
-    bottom: 150px;
+    max-width: 100%;
+  }
+
+  .bh-controls {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .bh-hud {
+    bottom: 20px;
+  }
+
+  .bh-metric {
+    display: none;
+  }
+
+  .bh-controls {
+    width: 100%;
   }
 }
 
@@ -552,17 +612,9 @@ section[id] {
   color: var(--muted);
 }
 
-/* Tablet: hero split stacks, words first, visual below in what is left. */
+/* Tablet & Mobile: full-bleed hero preserves vertical space for centered black hole. */
 
 @media (max-width: 1023px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-visual {
-    width: 100%;
-  }
-
   .about-grid {
     grid-template-columns: 1fr;
   }
@@ -588,8 +640,13 @@ section[id] {
   }
 
   .hero {
-    padding-top: calc(var(--nav) + 24px);
-    padding-bottom: 24px;
+    padding-top: calc(var(--nav) + 28px);
+    padding-bottom: 208px;
+  }
+
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(8, 13, 25, 0.84) 0%, rgba(8, 13, 25, 0.56) 38%, rgba(8, 13, 25, 0.08) 65%, rgba(8, 13, 25, 0.72) 100%);
   }
 
   .hero h1 {

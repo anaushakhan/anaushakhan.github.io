@@ -1,8 +1,8 @@
 # anaushakhan.github.io
 
 Personal site of Syed Anausha Bin Zakir Khan — theoretical physics.
-Converted from a plain static site to a [Vite](https://vite.dev) project
-(vanilla HTML/CSS/JS, no framework).
+Converted from a plain static site to a [Vite](https://vite.dev) + React
+project (Three.js, Framer Motion, KaTeX).
 
 ## Develop
 
@@ -17,9 +17,10 @@ npm run preview  # preview the production build
 
 ## Layout
 
-- `index.html` — page markup, Vite entry point
-- `src/main.js` — entry module (imports the stylesheet)
-- `src/style.css` — all site styles (unchanged from the original site)
+- `index.html` — page shell, Vite entry point (loads `/src/main.jsx`)
+- `src/main.jsx` — React entry module (renders `App`, imports the stylesheet)
+- `src/App.jsx` — page layout/sections; `src/BlackHoleScene.jsx` — lazy Three.js hero
+- `src/style.css` — all site styles
 - `vite.config.js` — `base: './'`, so the build works from any GitHub Pages path
 
 ## Deploying to GitHub Pages
